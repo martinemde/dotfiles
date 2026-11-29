@@ -60,7 +60,6 @@ cask "maccy" # clipboard
 cask "ngrok" # tunneling tool
 cask "notunes" # Override Apple Music
 cask "obsidian" # notetaker
-cask "raycast" # better spotlight
 cask "slack" # messaging
 cask "spotify" # music
 cask "stats" # system monitor
