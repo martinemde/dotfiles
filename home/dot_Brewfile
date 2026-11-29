@@ -64,3 +64,4 @@ cask "raycast" # better spotlight
 cask "slack" # messaging
 cask "spotify" # music
 cask "stats" # system monitor
+cask "tinycast" # application launcher
