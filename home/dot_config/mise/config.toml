@@ -7,7 +7,7 @@ min_version = "2026.10.25"
 "aqua:ast-grep/ast-grep" = "0.51.3"
 "aqua:atuinsh/atuin" = "18.25.1"
 "aqua:aws/aws-cli" = "2.42.3"
-"aqua:bootandy/dust" = "1.2.7"
+"aqua:bootandy/dust" = "1.2.8"
 "aqua:BurntSushi/ripgrep" = "16.0.0"
 "aqua:charmbracelet/glow" = "3.0.0"
 "aqua:cli/cli" = "2.105.0"
@@ -50,7 +50,7 @@ node = "26.13.1"
 pnpm = "12.23.0"
 # Require artifact attestations for precompiled CPython instead of a release delay.
 python = { version = "3.15.2", minimum_release_age = "0s" }
-uv = "0.13.11"
+uv = "0.13.12"
 ansible-core = "2.22.0"
 
 [settings]
