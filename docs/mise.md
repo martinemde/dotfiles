@@ -27,6 +27,10 @@ type there. Keep macOS eza on Homebrew rather than add a source-build backend.
 These tools inherit the same verification settings;
 this does not promise signed provenance where upstream does not publish it.
 
+The Dev Container CLI uses the same upstream `@devcontainers/cli` npm package
+as the Homebrew formula. Keep it macOS-only to preserve the existing install
+scope. Mise uses Bun for npm packages; this does not verify npm provenance.
+
 Keep Homebrew libraries, image/media toolchains, login shell, and Redis services.
 Keep Colima and Docker together for now: moving just their executables would lose
 Homebrew dependency and CLI-plugin wiring (including Lima). Keep mosh and its SSH

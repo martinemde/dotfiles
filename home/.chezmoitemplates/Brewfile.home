@@ -6,7 +6,6 @@ brew "cloc" # code counter
 brew "colima" # Docker runtime
 brew "coreutils" # GNU coreutils
 brew "curl" # HTTP client
-brew "devcontainer" # devcontainer CLI
 brew "docker" # container runtime
 brew "docker-buildx" # Docker build
 brew "docker-compose" # container orchestration

@@ -85,9 +85,16 @@ const eza = mise.deps.find(
     dep.packageName === 'eza-community/eza'
 );
 assert.ok(eza, 'eza tool-options table is extracted');
+const { tools } = parseToml(miseText);
+assert.equal(eza.currentValue, tools['aqua:eza-community/eza'].version);
+const devcontainers = mise.deps.find(
+  (dep) => dep.packageName === '@devcontainers/cli'
+);
+assert.ok(devcontainers, 'Dev Container CLI is extracted');
+assert.equal(devcontainers.datasource, 'npm');
 assert.equal(
-  eza.currentValue,
-  parseToml(miseText).tools['aqua:eza-community/eza'].version
+  devcontainers.currentValue,
+  tools['npm:@devcontainers/cli'].version
 );
 
 const miseVersionManager = config.customManagers.find(
@@ -364,5 +371,5 @@ for (const dep of zellij.deps) {
   assert.ok(changed[0].url.includes('/releases/download/v99.0.0/'));
 }
 console.log(
-  'Policy behavior passed: shared preset, 44 native mise tools, tmux JSONata, preset discovery, automerge/review exceptions, disabled mise lock maintenance, paired Zellij checksums.'
+  `Policy behavior passed: shared preset, ${mise.deps.length} native mise tools, tmux JSONata, preset discovery, automerge/review exceptions, disabled mise lock maintenance, paired Zellij checksums.`
 );
