@@ -1,6 +1,54 @@
 # vim: ft=ruby
+brew "automake" # build tool
+brew "bison" # parser generator
+brew "ccusage" # CPU monitor
+brew "cloc" # code counter
+brew "colima" # Docker runtime
 brew "coreutils" # GNU coreutils
+brew "curl" # HTTP client
+brew "devcontainer" # devcontainer CLI
+brew "docker" # container runtime
+brew "docker-buildx" # Docker build
+brew "docker-compose" # container orchestration
+brew "docker-credential-helper" # Docker auth
+brew "docker-credential-helper-ecr" # ECR auth
+brew "dotslash" # executable runner
 brew "eza" # modern ls replacement
+brew "flock" # file locking
 brew "git" # version control
+brew "graphicsmagick" # image processing
+brew "graphviz" # graph visualization
+brew "htop" # process monitor
+brew "imagemagick" # image processing
+brew "kcat" # Kafka tool
+brew "libffi" # FFI library
+brew "librdkafka" # Kafka library
+brew "libsodium" # crypto library
+brew "libyaml" # YAML library
+brew "mas" # Mac App Store CLI
 brew "mise" # tool version manager
+brew "mosh" # mobile shell
+brew "mupdf" # PDF viewer
+brew "nvm" # Node version manager
+brew "openssl@3" # crypto library
+brew "pgvector" # PostgreSQL extension
+brew "poppler" # PDF library
+brew "rbspy" # Ruby profiler
+brew "readline" # line editing library
+brew "redis", restart_service: :changed # database
+brew "tesseract" # OCR tool
+brew "texinfo" # documentation
+brew "trash" # safe delete
+brew "tree" # directory tree
+brew "vips" # image processing
+brew "watchman"  # file watcher
+brew "yamllint"  # YAML linter
 brew "zsh" # shell
+cask "1password-cli" # password CLI
+cask "betterdisplay" # display manager
+cask "finicky" # browser manager
+cask "ghostty" # terminal
+cask "keymapp" # key mapper
+cask "ngrok" # tunneling tool
+cask "notunes" # Override Apple Music
+cask "tinycast" # application launcher
