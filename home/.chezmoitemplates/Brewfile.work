@@ -1,0 +1,6 @@
+# vim: ft=ruby
+brew "coreutils" # GNU coreutils
+brew "eza" # modern ls replacement
+brew "git" # version control
+brew "mise" # tool version manager
+brew "zsh" # shell

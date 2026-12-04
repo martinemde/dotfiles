@@ -13,6 +13,12 @@ chezmoi init --apply martinemde
 Otherwise, clone this repo and run `./install.sh`.
 See [installation](docs/installation.md) for prerequisites and options.
 
+On macOS, choose `work` at the “Which host” prompt for the smaller Brewfile.
+On an existing Mac, use `chezmoi edit-config` to set `hosttype = "work"` under
+`[data]`. Preview the selected list with `chezmoi cat ~/.Brewfile`, then run
+`chezmoi apply`. Edit `home/.chezmoitemplates/Brewfile.work` to change the work
+list. The `home` profile keeps the full Brewfile and Mac App Store bundle.
+
 ## Make changes
 
 Edit source files in `home/`, not the installed copies in `~/`.

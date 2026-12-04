@@ -11,7 +11,7 @@ match the neighbouring entries.
 
 | What                                      | Manifest                                                 | Renovate                                    |
 | ----------------------------------------- | -------------------------------------------------------- | ------------------------------------------- |
-| macOS brew/cask (unversioned)             | `home/dot_Brewfile`                                      | none                                        |
+| macOS brew/cask (unversioned)             | `home/.chezmoitemplates/Brewfile.{home,work}`            | none                                        |
 | Mac App Store (unversioned)               | `home/dot_Brewfile.mas`                                  | none                                        |
 | CLI tools (user)                          | `home/dot_config/mise/config.toml` (`aqua:owner/repo`)   | native mise (explicit source discovery)     |
 | CLI tools (this repo)                     | `.mise.toml`                                             | native mise                                 |

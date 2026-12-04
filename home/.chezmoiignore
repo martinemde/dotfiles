@@ -1,8 +1,11 @@
 {{ if ne .chezmoi.os "darwin" }}
 .Brewfile
-.Brewfile.mas
 .chezmoiscripts/darwin_*
 Library/**
+{{ end }}
+{{ if or (ne .chezmoi.os "darwin") (eq (get . "hosttype") "work") }}
+.Brewfile.mas
+.chezmoiscripts/darwin_app_store_bundle.sh
 {{ end }}
 {{ if not (includeTemplate "github-app-installed" .) }}
 .local/bin/mise

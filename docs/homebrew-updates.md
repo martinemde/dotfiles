@@ -12,6 +12,10 @@ The trade-off is accepting current Homebrew-reviewed formulae without a seven-da
 quarantine. Homebrew verification establishes expected bytes, not benign code.
 Brewfile reconciliation still uses `--no-upgrade`.
 
+Work Macs use a short list of command-line tools rather than trying to install
+personal casks or App Store apps on a managed device. Switching profiles does
+not uninstall packages. The weekly upgrade still covers what is installed.
+
 The agent is registered on chezmoi apply; adding the source files does not start
 an upgrade. Logs: `~/Library/Logs/dotfiles-homebrew.log`. Failures remain in the log
 and launchd exit status; no tight retry loop. Run `update-homebrew` for an immediate
