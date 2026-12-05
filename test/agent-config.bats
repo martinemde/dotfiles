@@ -137,7 +137,7 @@ PY
       assert(match, "Pi extensions must use exact npm version pins: " + pkg);
       return { depName: match[1], currentValue: match[2] };
     });
-    assert.deepEqual(packages.map(pkg => pkg.depName).sort(), ["pi-subagents", "pi-web-access"]);
+    assert.deepEqual(packages.map(pkg => pkg.depName).sort(), ["pi-claude-marketplace", "pi-subagents", "pi-web-access"]);
 
     const config = runInNewContext("(" + readFileSync(join(root, "renovate.json5"), "utf8") + ")");
     const filePatterns = manager => (manager.managerFilePatterns ?? manager.fileMatch ?? [])

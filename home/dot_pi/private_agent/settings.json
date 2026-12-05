@@ -14,11 +14,15 @@
   "collapseChangelog": true,
   "quietStartup": true,
   "enableInstallTelemetry": false,
-  "defaultProjectTrust": "ask",
+  "defaultProjectTrust": "never",
   "compaction": {
     "enabled": true
   },
-  "packages": ["npm:pi-subagents@0.90.0", "npm:pi-web-access@0.48.0"],
+  "packages": [
+    "npm:pi-subagents@0.90.0",
+    "npm:pi-web-access@0.48.0",
+    "npm:pi-claude-marketplace@0.18.3"
+  ],
   "outputPad": 0,
   "tuiMode": "regular"
 }
