@@ -46,7 +46,7 @@ chezmoi = "2.74.2"
 codex = "0.164.0"
 dua = "3.0.3"
 go = "1.27.4"
-node = "26.13.1"
+node = "26.14.0"
 "npm:@devcontainers/cli" = { version = "0.91.0", os = ["macos"] }
 pnpm = "12.25.1"
 # Require artifact attestations for precompiled CPython instead of a release delay.
