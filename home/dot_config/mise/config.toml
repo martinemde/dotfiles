@@ -11,7 +11,7 @@ min_version = "2026.10.25"
 "aqua:BurntSushi/ripgrep" = "16.0.0"
 "aqua:charmbracelet/glow" = "3.1.0"
 "aqua:cli/cli" = "2.106.0"
-"aqua:neovim/neovim" = "0.12.6"
+"aqua:neovim/neovim" = "0.12.7"
 "aqua:eza-community/eza" = { version = "0.23.5", os = ["linux"] }
 "aqua:Kitware/CMake" = "4.5.1"
 "aqua:jgm/pandoc" = "3.14"
