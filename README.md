@@ -65,6 +65,19 @@ add **Dvorak colon** in System Settings → Keyboard → Text Input → Edit.
 Log out and back in if it does not appear. Selecting the input source stays
 machine-local; Linux and containers do not install the bundle.
 
+## Workflow security
+
+Audit active workflows in accessible `martinemde/` repositories with Bun and your
+existing `gh` authentication:
+
+```sh
+bin/check-workflow-security-coverage --json
+```
+
+Exit 0 means recognized configuration, 1 means confirmed gaps, and 2 means evidence
+needs review or could not be read. The command never changes repository settings.
+See [scope and limits](docs/workflow-security.md).
+
 ## Reference
 
 - [Tool and setup notes](docs/)

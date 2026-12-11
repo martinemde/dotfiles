@@ -1,0 +1,182 @@
+#!/usr/bin/env bun
+// Static rollout-policy coverage, not a findings scan or bypass audit.
+const OWNER = "martinemde";
+const args = process.argv.slice(2);
+if (args.includes("--help") || args.includes("-h")) {
+  console.log("Usage: check-workflow-security-coverage [--json]\nRead-only GitHub coverage for accessible martinemde repositories, using existing gh auth.");
+  process.exit(0);
+}
+if (args.some(arg => arg !== "--json")) { console.error("Unknown argument; use --help"); process.exit(2); }
+function api(path) {
+  const run = Bun.spawnSync(["gh", "api", "--hostname", "github.com", "--method", "GET", "--include",
+    "-H", "Accept: application/vnd.github+json", "-H", "X-GitHub-Api-Version: 2026-03-10", path]);
+  const text = run.stdout.toString(), split = text.search(/\r?\n\r?\n/);
+  const headers = split < 0 ? "" : text.slice(0, split);
+  const status = Number(headers.match(/^HTTP\/\S+\s+(\d+)/)?.[1] || 0);
+  try {
+    const body = JSON.parse(split < 0 ? text : text.slice(split).trim());
+    return { ok: run.exitCode === 0 && status === 200, status, body, headers,
+      error: body?.message || run.stderr.toString().trim() };
+  } catch { return { ok: false, status, headers, error: run.stderr.toString().trim() || "Invalid API response" }; }
+}
+function pages(path, field) {
+  const items = [];
+  for (let page = 1; ; page++) {
+    const response = api(`${path}${path.includes("?") ? "&" : "?"}per_page=100&page=${page}`);
+    const batch = field ? response.body?.[field] : response.body;
+    if (!response.ok || !Array.isArray(batch)) return { ...response, ok: false, items };
+    items.push(...batch);
+    if (!/rel="next"/.test(response.headers)) return { ...response, items };
+  }
+}
+const enc = encodeURIComponent;
+const contentPath = (repo, path, sha) => `/repos/${repo}/contents/${path.split("/").map(enc).join("/")}?ref=${enc(sha)}`;
+function file(repo, path, sha) {
+  const r = api(contentPath(repo, path, sha));
+  if (!r.ok || r.body?.type !== "file" || r.body.encoding !== "base64") return { ...r, ok: false };
+  try { return { ...r, text: Buffer.from(r.body.content, "base64").toString("utf8") }; }
+  catch { return { ...r, ok: false, error: "Invalid base64 file" }; }
+}
+function yaml(text) { const value = Bun.YAML.parse(text); if (!value || typeof value !== "object") throw Error("Not a YAML mapping"); return value; }
+function triggers(value) {
+  if (typeof value === "string") return { [value]: null };
+  if (Array.isArray(value)) return Object.fromEntries(value.map(key => [key, null]));
+  return value || {};
+}
+function scanner(workflows, texts, active, branchName) {
+  const evidence = [], candidates = [];
+  for (const w of workflows) {
+    const text = texts.get(w.path);
+    if (text === undefined) return { status: "unknown", reasons: ["Workflow content unreadable"] };
+    let doc; try { doc = yaml(text); } catch { return { status: "unknown", reasons: [`Invalid workflow YAML: ${w.path}`] }; }
+    for (const [id, job] of Object.entries(doc.jobs || {})) {
+      const scans = (job.steps || []).filter(step => typeof step.uses === "string" && step.uses.startsWith("zizmorcore/zizmor-action@"));
+      if (scans.length) candidates.push({ w, doc, id, job, scans });
+      if (id === "zizmor" || job.name === "zizmor") evidence.push(w.path);
+    }
+  }
+  if (!candidates.length) {
+    const custom = [...texts.values()].some(text => /zizmor/i.test(text));
+    return { status: custom ? "review" : "missing", reasons: [custom ? "Custom scanner integration requires review" : "No scanner integration found"] };
+  }
+  const c = candidates.find(c => c.w.path === ".github/workflows/zizmor.yml" && c.id === "zizmor");
+  if (!c) return { status: "review", reasons: ["Alternate scanner integration requires review"] };
+  const { w, doc, job, scans } = c, reasons = [];
+  if (!active.has(w.path)) reasons.push("Scanner workflow is not active");
+  const events = triggers(doc.on), pr = events.pull_request;
+  if (!("pull_request" in events)) reasons.push("Missing pull_request trigger");
+  else if (pr && (pr.paths || pr["paths-ignore"] || pr.branches || pr["branches-ignore"] || pr.types)) reasons.push("Filtered/custom pull_request trigger");
+  for (const key of ["push", "merge_group", "workflow_dispatch"]) if (!(key in events)) reasons.push(`Missing ${key} trigger`);
+  const push = events.push;
+  if (push && (push.paths || push["paths-ignore"] || push["branches-ignore"] || push.branches && (!Array.isArray(push.branches) || !push.branches.includes(branchName) || push.branches.some(pattern => typeof pattern === "string" && pattern.startsWith("!"))))) reasons.push("Default-branch push coverage not recognized");
+  if (!(events.schedule || []).some(s => /^[0-5]?\d (?:[01]?\d|2[0-3]) \* \* [0-7]$/.test(s.cron || ""))) reasons.push("Weekly schedule not recognized");
+  if (doc.name !== "Workflow security" || (job.name && job.name !== "zizmor") || job.if !== undefined || job.needs || job.strategy || evidence.length !== 1) reasons.push("Nonstandard or conditional job identity");
+  if (JSON.stringify(doc.permissions) !== "{}" || job.permissions?.contents !== "read" || Object.keys(job.permissions || {}).length !== 1) reasons.push("Nonstandard token permissions");
+  const checkouts = (job.steps || []).filter(s => /^actions\/checkout@/i.test(s.uses || ""));
+  if (!checkouts.length || checkouts.some(s => !/^actions\/checkout@[a-f0-9]{40}$/i.test(s.uses) || s.with?.["persist-credentials"] !== false)) reasons.push("Missing immutable credential-free checkout");
+  if (scans.length !== 1) reasons.push("Multiple scanner steps require review");
+  const step = scans[0], inputs = step.with || {};
+  const knownInputs = ["advanced-security", "strict-collection", "annotations", "online-audits", "fail-on-no-inputs", "inputs", "collect"];
+  if (Object.keys(inputs).some(key => !knownInputs.includes(key))) reasons.push("Custom scanner inputs require review");
+  if (!/^zizmorcore\/zizmor-action@[a-f0-9]{40}$/.test(step.uses)) reasons.push("Scanner action is not SHA-pinned");
+  for (const [key, expected] of [["advanced-security", false], ["strict-collection", true], ["annotations", true]])
+    if (inputs[key] !== expected) reasons.push(`Scanner input ${key} must be ${expected}`);
+  if (job["continue-on-error"] !== undefined && job["continue-on-error"] !== false || step["continue-on-error"] !== undefined && step["continue-on-error"] !== false || step.if !== undefined) reasons.push("Scanner can be skipped or errors tolerated");
+  if (inputs["fail-on-no-inputs"] !== undefined && inputs["fail-on-no-inputs"] !== true || inputs.inputs !== undefined && inputs.inputs !== "." || inputs.collect !== undefined && inputs.collect !== "default" || inputs.args !== undefined) reasons.push("Custom scanner collection/failure behavior");
+  const online = String(inputs["online-audits"] || "");
+  if (!/^\s*\$\{\{\s*github\.event_name\s*==\s*'schedule'\s*\|\|\s*github\.event_name\s*==\s*'workflow_dispatch'\s*\}\}\s*$/.test(online)) reasons.push("Schedule/manual-only online audit policy not recognized");
+  return { status: reasons.length ? "review" : "adequate", reasons, path: w.path, action: step.uses };
+}
+function protection(repo, branch) {
+  const rules = pages(`/repos/${repo}/rules/branches/${enc(branch)}`);
+  const legacy = api(`/repos/${repo}/branches/${enc(branch)}/protection`);
+  const checks = [], sources = [];
+  if (rules.ok) for (const rule of rules.items) if (rule.type === "required_status_checks") {
+    for (const check of rule.parameters?.required_status_checks || []) checks.push({ context: check.context, app: check.integration_id, source: "ruleset" });
+    sources.push({ ruleset_id: rule.ruleset_id, source: rule.ruleset_source });
+  }
+  if (legacy.ok) {
+    const required = legacy.body.required_status_checks;
+    for (const check of required?.checks || []) checks.push({ context: check.context, app: check.app_id, source: "legacy" });
+    for (const context of required?.contexts || []) if (!(required?.checks || []).some(c => c.context === context)) checks.push({ context, app: null, source: "legacy" });
+  }
+  const match = checks.filter(c => c.context === "zizmor");
+  // protected:true can come from rulesets, so it cannot prove a legacy rule exists.
+  const absentLegacy = legacy.status === 404 && /^branch not protected$/i.test(legacy.error || "");
+  const prGated = rules.ok && rules.items.some(rule => rule.type === "pull_request") || legacy.ok && legacy.body.required_pull_request_reviews != null;
+  let status = "unknown";
+  if (match.length) status = match.some(c => c.app == null || c.app === 0 || c.app === -1) ? "required" : "context_present_app_unverified";
+  else if (rules.ok && (legacy.ok || absentLegacy)) status = prGated ? "missing" : "observe_only";
+  return { status, policy: prGated ? "existing_pr_gate" : status === "observe_only" ? "no_existing_pr_gate" : "unverified", checks, sources, rules_http: rules.status, legacy_http: legacy.status,
+    admin_bypass: legacy.ok ? legacy.body.enforce_admins?.enabled === false : null };
+}
+function updater(repo, sha) {
+  const root = api(contentPath(repo, "", sha)), github = api(contentPath(repo, ".github", sha));
+  if (!root.ok || !Array.isArray(root.body) || !github.ok && github.status !== 404) return { status: "unknown", reason: "Updater locations unreadable" };
+  const entries = [...root.body, ...(Array.isArray(github.body) ? github.body : [])];
+  const dependabot = entries.find(x => /^\.github\/dependabot\.ya?ml$/.test(x.path));
+  const renovate = entries.filter(x => /(?:^|\/)\.?renovate(?:rc)?(?:\.json5?|\.js|\.cjs)?$/.test(x.path));
+  if (dependabot) {
+    const f = file(repo, dependabot.path, sha);
+    if (!f.ok) return { status: "unknown", reason: "Dependabot config unreadable" };
+    try {
+      const doc = yaml(f.text), updates = doc.updates || [];
+      const action = updates.find(u => u["package-ecosystem"] === "github-actions" && (u.directory === "/" || u.directories?.includes("/")));
+      if (doc.version === 2 && action?.schedule?.interval && !action.ignore?.length && action["open-pull-requests-limit"] !== 0 && !action["target-branch"])
+        return { status: "configured", kind: "dependabot", runtime: "not audited" };
+      if (action) return { status: "review", reason: "Custom or disabled Dependabot Actions policy" };
+    } catch { return { status: "unknown", reason: "Dependabot YAML parse failure" }; }
+  }
+  return renovate.length ? { status: "review", reason: "Renovate declared; effective policy/runtime not resolved", paths: renovate.map(x => x.path) }
+    : { status: "missing", reason: "No repository Actions updater configuration found" };
+}
+const report = { owner: OWNER, inventory: "incomplete", private_discovery: "unverified", repositories: [], skipped_archived: 0,
+  limitations: ["Only repositories accessible to current gh credential", "Default branch static policy only", "Action release provenance, scanner findings/suppressions, bot runtime and bypasses not audited"] };
+let exit = 2;
+try {
+  const identity = api("/user");
+  if (!identity.ok || identity.body.login?.toLowerCase() !== OWNER) throw Error(`Authentication requires ${OWNER}; HTTP ${identity.status}: ${identity.error || "wrong account"}`);
+  const inventory = pages("/user/repos?affiliation=owner&visibility=all&sort=full_name&direction=asc");
+  if (!inventory.ok) throw Error(`Repository inventory incomplete; HTTP ${inventory.status}: ${inventory.error || "invalid response"}`);
+  report.inventory = "complete_for_accessible_repositories";
+  for (const r of inventory.items) {
+    if (r.owner?.login?.toLowerCase() !== OWNER) continue;
+    if (r.archived) { report.skipped_archived++; continue; }
+    const row = { repo: r.full_name, private: r.private, fork: r.fork, branch: r.default_branch };
+    report.repositories.push(row);
+    const branch = api(`/repos/${r.full_name}/branches/${enc(r.default_branch)}`);
+    if (!branch.ok || !branch.body.commit?.sha) { row.scope = "unknown"; row.error = "Default branch unreadable"; continue; }
+    row.sha = branch.body.commit.sha;
+    const dir = api(contentPath(r.full_name, ".github/workflows", row.sha));
+    if (dir.status === 404) { row.scope = "no_current_workflows"; continue; }
+    if (!dir.ok || !Array.isArray(dir.body) || dir.body.length >= 1000) { row.scope = "unknown"; row.error = "Workflow directory unreadable/incomplete"; continue; }
+    const paths = dir.body.filter(x => x.type === "file" && /\.ya?ml$/.test(x.path));
+    if (!paths.length) { row.scope = "no_current_workflows"; continue; }
+    const workflows = pages(`/repos/${r.full_name}/actions/workflows`, "workflows");
+    if (!workflows.ok) { row.scope = "unknown"; row.error = "Workflow activation unreadable"; continue; }
+    const current = workflows.items.filter(w => paths.some(p => p.path === w.path));
+    const active = new Set(current.filter(w => w.state === "active").map(w => w.path));
+    row.workflows = current.map(w => ({ path: w.path, state: w.state }));
+    if (paths.some(p => !current.some(w => w.path === p.path))) { row.scope = "unknown"; row.error = "Workflow missing activation metadata"; continue; }
+    if (!active.size) { row.scope = "no_active_workflows"; continue; }
+    row.scope = "active_workflows";
+    const texts = new Map();
+    for (const p of paths) { const f = file(r.full_name, p.path, row.sha); if (f.ok) texts.set(p.path, f.text); }
+    row.scanner = scanner(current, texts, active, r.default_branch);
+    row.required_check = protection(r.full_name, r.default_branch);
+    row.updates = updater(r.full_name, row.sha);
+  }
+  const rows = report.repositories;
+  const unresolved = rows.some(r => r.scope === "unknown" || [r.scanner, r.required_check, r.updates].some(v => ["unknown", "review", "context_present_app_unverified"].includes(v?.status)));
+  const missing = rows.some(r => [r.scanner, r.required_check, r.updates].some(v => v?.status === "missing" || v?.missing_standard_scanner));
+  exit = unresolved ? 2 : missing ? 1 : 0;
+} catch (error) { report.error = error.message; }
+report.exit_code = exit;
+if (args.includes("--json")) console.log(JSON.stringify(report, null, 2));
+else {
+  console.log(`Inventory: ${report.inventory}; private discovery: ${report.private_discovery}`);
+  if (report.error) console.error(report.error);
+  for (const r of report.repositories) console.log([r.repo, r.private ? "private" : "public", r.fork ? "fork" : "source", r.scope, r.scanner?.status || "-", r.required_check?.status || "-", r.updates?.status || "-"].join("\t"));
+  console.log(report.limitations.join("; "));
+}
+process.exit(exit);
