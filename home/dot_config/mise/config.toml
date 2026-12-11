@@ -48,7 +48,7 @@ dua = "3.1.0"
 go = "1.27.4"
 node = "26.14.0"
 "npm:@devcontainers/cli" = { version = "0.91.0", os = ["macos"] }
-pnpm = "12.26.0"
+pnpm = "12.27.0"
 # Require artifact attestations for precompiled CPython instead of a release delay.
 python = { version = "3.15.2", minimum_release_age = "0s" }
 uv = "0.13.14"
