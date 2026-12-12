@@ -21,7 +21,7 @@
   "packages": [
     "npm:pi-subagents@0.90.0",
     "npm:pi-web-access@0.48.0",
-    "npm:pi-claude-marketplace@0.18.3"
+    "npm:pi-claude-marketplace@0.23.0"
   ],
   "outputPad": 0,
   "tuiMode": "regular"
