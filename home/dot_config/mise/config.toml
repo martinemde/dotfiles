@@ -45,7 +45,7 @@ bun = "1.4.5"
 chezmoi = "2.75.0"
 codex = "0.164.0"
 dua = "3.1.1"
-go = "1.27.4"
+go = "1.27.5"
 node = "26.15.0"
 "npm:@devcontainers/cli" = { version = "0.92.0", os = ["macos"] }
 pnpm = "12.28.0"
