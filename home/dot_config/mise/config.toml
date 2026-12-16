@@ -51,7 +51,7 @@ node = "26.15.0"
 pnpm = "12.28.0"
 # Require artifact attestations for precompiled CPython instead of a release delay.
 python = { version = "3.15.3", minimum_release_age = "0s" }
-uv = "0.13.15"
+uv = "0.13.16"
 ansible-core = "2.22.1"
 
 [settings]
