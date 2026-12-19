@@ -4,7 +4,7 @@ min_version = "2026.10.25"
 
 [tools]
 "aqua:ajeetdsouza/zoxide" = "0.11.0"
-"aqua:ast-grep/ast-grep" = "0.51.3"
+"aqua:ast-grep/ast-grep" = "0.51.4"
 "aqua:atuinsh/atuin" = "18.28.0"
 "aqua:aws/aws-cli" = "2.43.7"
 "aqua:bootandy/dust" = "1.2.8"
