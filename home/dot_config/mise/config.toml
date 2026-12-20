@@ -44,7 +44,7 @@ min_version = "2026.10.25"
 bun = "1.5.0"
 chezmoi = "2.75.0"
 codex = "0.164.0"
-dua = "3.1.1"
+dua = "3.2.0"
 go = "1.27.5"
 node = "26.15.0"
 "npm:@devcontainers/cli" = { version = "0.92.0", os = ["macos"] }
