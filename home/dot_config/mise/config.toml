@@ -15,7 +15,7 @@ min_version = "2026.10.25"
 "aqua:eza-community/eza" = { version = "0.23.5", os = ["linux"] }
 "aqua:Kitware/CMake" = "4.5.1"
 "aqua:jgm/pandoc" = "3.14"
-"aqua:dandavison/delta" = "0.23.0"
+"aqua:dandavison/delta" = "0.24.0"
 "aqua:eth-p/bat-extras" = "2024.08.24"
 "aqua:evilmartians/lefthook" = "2.3.3"
 "aqua:FiloSottile/mkcert" = "1.4.4"
@@ -46,9 +46,9 @@ chezmoi = "2.75.0"
 codex = "0.164.0"
 dua = "3.2.0"
 go = "1.27.5"
-node = "26.15.0"
+node = "26.15.1"
 "npm:@devcontainers/cli" = { version = "0.93.0", os = ["macos"] }
-pnpm = "12.29.0"
+pnpm = "12.30.0"
 # Require artifact attestations for precompiled CPython instead of a release delay.
 python = { version = "3.15.3", minimum_release_age = "0s" }
 uv = "0.14.0"
