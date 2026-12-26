@@ -33,7 +33,7 @@ min_version = "2026.10.25"
 "aqua:sharkdp/bat" = "0.27.0"
 "aqua:sharkdp/fd" = "10.5.2"
 "aqua:sigstore/cosign" = "3.1.7"
-"aqua:starship/starship" = "1.28.0"
+"aqua:starship/starship" = "1.28.1"
 "aqua:superfly/flyctl" = "0.5.38"
 # Agent/env detection, used by zsh/aliases.zsh to skip agent-hostile aliases.
 # Pinned: the alias guard depends on `envsense check agent` exit-code semantics.
